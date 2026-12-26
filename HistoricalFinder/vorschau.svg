@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Historical-Finder">
+  <defs>
+    <linearGradient id="fire" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#f0246e"/><stop offset="1" stop-color="#ff7a36"/></linearGradient>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dy="6" stdDeviation="9" flood-opacity=".22"/></filter>
+  </defs>
+  <path fill="#f3eee6" d="M0 0h640v360H0z"/>
+  <g filter="url(#s)">
+    <rect x="228" y="42" width="184" height="258" rx="16" fill="#fff" transform="rotate(-9 320 340)"/>
+    <rect x="228" y="42" width="184" height="258" rx="16" fill="#fff" transform="rotate(8 320 340)"/>
+    <rect x="228" y="36" width="184" height="258" rx="16" fill="url(#fire)"/>
+  </g>
+  <g transform="translate(262 68) scale(2.4)">
+    <path fill="#fff" d="M27 1c2 11-3 16-8 21-1-3-2-5-4-7C14 23 3 27 3 39c0 12 9 20 21 20s21-8 21-20C45 22 36 9 27 1z"/>
+    <path fill="#f0246e" d="M15 29h18v3c0 5-4 7-6 9 2 2 6 4 6 9v3H15v-3c0-5 4-7 6-9-2-2-6-4-6-9z"/>
+  </g>
+  <path stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85" d="M254 240h96M254 262h62"/>
+  <g filter="url(#s)"><circle cx="132" cy="180" r="38" fill="#fff"/><circle cx="508" cy="180" r="38" fill="#fff"/></g>
+  <path stroke="#b3372f" stroke-width="8" stroke-linecap="round" d="m119 167 26 26m0-26-26 26"/>
+  <path fill="#18794e" d="M508 201c-20-14-24-22-24-29 0-12 17-16 24-4 7-12 24-8 24 4 0 7-4 15-24 29z"/>
+</svg>

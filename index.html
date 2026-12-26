@@ -115,6 +115,12 @@
         card.innerHTML = '<h3>Klima-Labor: Nachhaltige Stadtentwicklung</h3><img src="NachhaltigeStadtentwicklung/media/GreenCity.png" alt="Vorschau: Grüne, nachhaltige Stadt mit Bäumen, Wasserflächen und begrünten Gebäuden" style="width:100%; aspect-ratio:16/9; object-fit:cover; object-position:center; display:block; margin:12px 0; border-radius:12px;"><p class="muted">Digitales Arbeitsblatt</p><p class="muted">Eine interaktive Lernreise zu Klimaschutz, Klimaanpassung und einer nachhaltigen Stadt – mit Aufgaben, Stadtplanung und Minecraft-Bauplan.<br><br><a href="NachhaltigeStadtentwicklung/">Arbeitsblatt öffnen</a></p><div><span class="tag">Klima</span><span class="tag">Stadtentwicklung</span><span class="tag">Nachhaltigkeit</span><span class="tag">Bildung</span></div>';
         return card;
       };
+      const historicalFinderCard = () => {
+        const card = document.createElement("article");
+        card.className = "card project";
+        card.innerHTML = '<h3>Historical-Finder</h3><img src="HistoricalFinder/vorschau.svg" alt="Vorschau: Kartenstapel mit Flamme und Sanduhr, links ein Kreuz, rechts ein Herz" style="width:100%; aspect-ratio:16/9; object-fit:cover; object-position:center; display:block; margin:12px 0; border-radius:12px;"><p class="muted">Interaktive App</p><p class="muted">500 historische Persönlichkeiten per Wischen entdecken: mit Steckbrief, Bildern, Orten und Wikipedia-Artikel – auf Deutsch, Englisch, Französisch und Spanisch.<br><br><a href="HistoricalFinder/">App öffnen</a></p><div><span class="tag">Geschichte</span><span class="tag">Biografien</span><span class="tag">Mehrsprachig</span><span class="tag">SQL</span></div>';
+        return card;
+      };
       (async () => {
         const localSource = new URL("../datenflix007.github.io/src/projekte.html", location.href).href;
         const productionSource = "https://datenflix007.github.io/src/projekte.html";
@@ -150,10 +156,11 @@
           });
           fragment.append(sustainableCityFallback());
           fragment.append(mapCard());
+          fragment.append(historicalFinderCard());
           catalog.replaceChildren(fragment);
-          setWorksheetDescription(`${cards.length + 2} interaktive Materialien für Recherche, Beobachtung und eigenes Entdecken.`);
+          setWorksheetDescription(`${cards.length + 3} interaktive Materialien für Recherche, Beobachtung und eigenes Entdecken.`);
         } catch (error) {
-          catalog.replaceChildren(forestFallback(), sustainableCityFallback(), mapCard());
+          catalog.replaceChildren(forestFallback(), sustainableCityFallback(), mapCard(), historicalFinderCard());
           setWorksheetDescription("Interaktive Materialien für Recherche, Beobachtung und eigenes Entdecken.");
         }
       })();

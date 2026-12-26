@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="500 historische Persönlichkeiten per Wischen entdecken – auf Deutsch, Englisch, Französisch und Spanisch.">
+<title>Historical-Finder · Datenflix007</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 0 60 60'%3E%3Cpath fill='%23f0246e' d='M27 1c2 11-3 16-8 21-1-3-2-5-4-7C14 23 3 27 3 39c0 12 9 20 21 20s21-8 21-20C45 22 36 9 27 1z'/%3E%3Cpath fill='%23fff' d='M15 29h18v3c0 5-4 7-6 9 2 2 6 4 6 9v3H15v-3c0-5 4-7 6-9-2-2-6-4-6-9z'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+         gap: 20px; padding: 56px 16px 16px; overflow: hidden; background: #f3eee6; color: #2b2320; font-family: system-ui, sans-serif; }
+  h1 { display: flex; align-items: center; gap: 8px; font-size: 31px; font-weight: 800; letter-spacing: -1px; }
+  h1 svg { height: 42px; }
+  h1 span { padding-bottom: 3px; background: linear-gradient(90deg, #f0246e, #ff6036); background-clip: text; color: transparent; }
+  #stack { position: relative; width: min(340px, 100%); height: min(510px, 100dvh - 252px); }
+  .card { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; background: #fff;
+          box-shadow: 0 6px 20px #0003; cursor: grab; user-select: none; }
+  .card.moving { transition: transform .3s ease-out; }
+  .scroll { height: 100%; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: none; }
+  .hero { position: relative; height: 100%; background: #6b5a50; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .info { position: absolute; inset: auto 0 0; padding: 80px 20px 12px; color: #fff; background: linear-gradient(transparent, #000c 45%); }
+  .info h2 { font: 600 25px Georgia, serif; }
+  .info small { display: block; margin: 4px 0 10px; font-size: 14px; line-height: 1.5; }
+  .info q { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; font: italic 17px/1.4 Georgia, serif; }
+  .info p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; font-size: 15px; line-height: 1.45; }
+  .more { display: block; margin: 8px auto 0; width: 44px; height: 32px; border-radius: 16px; background: none; color: #fff; box-shadow: none; font-size: 20px; }
+  .details { display: grid; gap: 22px; padding: 22px 20px 28px; line-height: 1.5; }
+  .details h3 { margin-bottom: 6px; font-size: 16px; }
+  .details blockquote { font: italic 19px/1.4 Georgia, serif; }
+  .details figure img { display: block; width: 100%; border-radius: 12px; background: #f3eee6; }
+  .details figcaption, .details cite { display: block; margin-top: 6px; color: #6b5f58; font: 14px/1.45 system-ui, sans-serif; }
+  .details a { color: #b81b52; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { padding: 4px 12px; border-radius: 16px; background: #fde8ee; font-size: 14px; }
+  .stamp { position: absolute; top: 24px; padding: 4px 12px; border-radius: 8px; background: #fff; font-weight: 700; font-size: 22px; opacity: 0; }
+  .like { left: 20px; color: #18794e; rotate: -10deg; }
+  .nope { right: 20px; color: #b3372f; rotate: 10deg; }
+  #end { position: absolute; inset: 0; display: grid; place-content: center; gap: 16px; text-align: center; }
+  #buttons { display: flex; gap: 28px; }
+  button { border: 0; background: #fff; color: inherit; box-shadow: 0 2px 8px #0002; cursor: pointer; font: inherit; }
+  #end button { padding: 12px 20px; border-radius: 24px; }
+  #buttons button { width: 60px; height: 60px; border-radius: 50%; font-size: 26px; }
+  #no { color: #b3372f; } #yes { color: #18794e; }
+  .done #buttons { visibility: hidden; }
+
+  #back { position: absolute; top: 12px; left: 12px; padding: 8px 14px; border-radius: 20px; background: #fff; color: inherit;
+          box-shadow: 0 2px 8px #0002; font-size: 15px; text-decoration: none; }
+  #menu #restart { justify-content: center; margin-top: 6px; border-top: 1px solid #eadfd3; border-radius: 0 0 8px 8px; white-space: nowrap; }
+  #language { position: absolute; top: 12px; right: 12px; z-index: 1; }
+  #language button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; font-size: 15px; }
+  #language > button { border-radius: 20px; }
+  #language svg { width: 24px; height: 16px; border-radius: 3px; box-shadow: 0 0 0 1px #0002; }
+  #menu { position: absolute; right: 0; margin-top: 6px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 6px 20px #0003; }
+  #menu button { border-radius: 8px; box-shadow: none; }
+  #menu button:hover, #menu [aria-checked=true] { background: #fde8ee; }
+
+  dialog { width: min(380px, 100% - 32px); max-height: calc(100dvh - 32px); margin: auto; padding: 24px; border: 0; border-radius: 20px;
+           background: #fff; color: inherit; text-align: center; box-shadow: 0 12px 40px #0005; }
+  dialog::backdrop { background: linear-gradient(160deg, #f0246ee6, #ff6036e6); }
+  dialog > img { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; object-position: top; }
+  dialog h2 { margin: 10px 0 4px; font-size: 26px; }
+  dialog a, dialog #next { display: block; width: 100%; margin-top: 12px; padding: 12px; border-radius: 24px; font-weight: 600; text-decoration: none; }
+  dialog a { background: #d81f60; color: #fff; }
+  .chat { margin-top: 18px; padding: 14px; border-radius: 14px; background: #f3eee6; text-align: left; font-size: 14px; line-height: 1.45; }
+  .chat p { padding: 9px 12px; margin: 10px 24px 0 0; border-radius: 14px 14px 14px 4px; background: #fff; }
+  .chat p.me { margin: 10px 0 0 24px; border-radius: 14px 14px 4px; background: #fde8ee; }
+  .chat small { display: block; margin-top: 10px; color: #6b5f58; font-size: 13px; }
+  .chat input { width: 100%; margin-top: 10px; padding: 9px 14px; border: 1px solid #d9cfc3; border-radius: 20px; background: #faf7f2; font: inherit; }
+</style>
+</head>
+<body>
+<h1>
+  <!-- Flame with an hourglass inside -->
+  <svg viewBox="0 0 48 60" aria-hidden="true">
+    <defs><linearGradient id="fire" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#f0246e"/><stop offset="1" stop-color="#ff7a36"/></linearGradient></defs>
+    <path fill="url(#fire)" d="M27 1c2 11-3 16-8 21-1-3-2-5-4-7C14 23 3 27 3 39c0 12 9 20 21 20s21-8 21-20C45 22 36 9 27 1z"/>
+    <path fill="#fff" d="M15 29h18v3c0 5-4 7-6 9 2 2 6 4 6 9v3H15v-3c0-5 4-7 6-9-2-2-6-4-6-9z"/>
+  </svg>
+  <span>Historical-Finder</span>
+</h1>
+<a id="back" href="../"></a>
+<div id="language">
+  <button aria-haspopup="menu" aria-expanded="false" aria-controls="menu"></button>
+  <div id="menu" role="menu" hidden></div>
+</div>
+<main id="stack"></main>
+<div id="buttons">
+  <button id="no">✕</button>
+  <button id="yes">♥</button>
+</div>
+<dialog></dialog>
+
+<script>
+const stack = document.querySelector("#stack");
+const dialog = document.querySelector("dialog");
+const [languageButton, menu] = document.querySelector("#language").children;
+
+const LANGUAGES = {
+  de: {
+    name: "Deutsch",
+    flag: `<path d="M0 0h6v4H0z"/><path fill="#d00" d="M0 1.33h6V4H0z"/><path fill="#ffce00" d="M0 2.67h6V4H0z"/>`,
+    language: "Sprache", back: "Arbeitsblätter", yes: "JA", no: "NEIN", like: "Gefällt mir", skip: "Nein, weiter", more: "Mehr erfahren",
+    bc: y => `${y} v. Chr.`, noDates: "Lebensdaten unbekannt", unknown: "unbekannt",
+    about: "Steckbrief", location: "Letzter Standort", born: "Geburtsort", also: "Auch im Stapel", imageSource: "Bildquelle",
+    portraitSource: "Quelle des Profilbilds", quoteSource: "Zitat auf dem Profilbild", text: "Text", translated: "Zitate teils übersetzt",
+    failed: "Die Daten konnten nicht geladen werden.", end: "Das waren alle.", again: "Nochmal von vorn",
+    match: "It’s a Match!", matched: n => `Du interessierst dich für ${n}.`, article: "Wikipedia-Artikel öffnen", next: "Weiter swipen",
+    question: "Was war der wichtigste Moment in deinem Leben?", chat: "Nachricht schreiben …",
+    future: n => `Idee für später: Hier könntest du ${n} über einen Chatbot Fragen stellen. Der Chat funktioniert noch nicht.`,
+  },
+  en: {
+    name: "English",
+    flag: `<path fill="#012169" d="M0 0h6v4H0z"/><path stroke="#fff" stroke-width=".8" d="m0 0 6 4M6 0 0 4"/><path stroke="#c8102e" stroke-width=".35" d="m0 0 6 4M6 0 0 4"/><path stroke="#fff" stroke-width="1.3" d="M3 0v4M0 2h6"/><path stroke="#c8102e" stroke-width=".8" d="M3 0v4M0 2h6"/>`,
+    language: "Language", back: "Worksheets", yes: "YES", no: "NO", like: "Like", skip: "No, next", more: "Learn more",
+    bc: y => `${y} BC`, noDates: "Dates unknown", unknown: "unknown",
+    about: "Profile", location: "Last location", born: "Born in", also: "Also in the deck", imageSource: "Image source",
+    portraitSource: "Source of the profile picture", quoteSource: "Quote on the profile picture", text: "Text", translated: "Some quotes are translated",
+    failed: "The data could not be loaded.", end: "That was everyone.", again: "Start over",
+    match: "It’s a Match!", matched: n => `You are interested in ${n}.`, article: "Open Wikipedia article", next: "Keep swiping",
+    question: "What was the most important moment of your life?", chat: "Write a message …",
+    future: n => `Idea for later: this is where you could ask ${n} questions through a chatbot. The chat does not work yet.`,
+  },
+  fr: {
+    name: "Français",
+    flag: `<path fill="#fff" d="M0 0h6v4H0z"/><path fill="#002395" d="M0 0h2v4H0z"/><path fill="#ed2939" d="M4 0h2v4H4z"/>`,
+    language: "Langue", back: "Fiches", yes: "OUI", no: "NON", like: "J’aime", skip: "Non, suivant", more: "En savoir plus",
+    bc: y => `${y} av. J.-C.`, noDates: "Dates inconnues", unknown: "inconnu",
+    about: "Profil", location: "Dernière position", born: "Lieu de naissance", also: "Aussi dans la pile", imageSource: "Source de l’image",
+    portraitSource: "Source de la photo de profil", quoteSource: "Citation sur la photo de profil", text: "Texte", translated: "Certaines citations sont traduites",
+    failed: "Impossible de charger les données.", end: "C’est tout.", again: "Recommencer",
+    match: "It’s a Match !", matched: n => `Vous vous intéressez à cette personne : ${n}.`, article: "Ouvrir l’article Wikipédia", next: "Continuer",
+    question: "Quel a été le moment le plus important de votre vie ?", chat: "Écrire un message…",
+    future: n => `Idée pour plus tard : poser ici des questions à un chatbot dans le rôle de cette personne (${n}). Le chat ne fonctionne pas encore.`,
+  },
+  es: {
+    name: "Español",
+    flag: `<path fill="#aa151b" d="M0 0h6v4H0z"/><path fill="#f1bf00" d="M0 1h6v2H0z"/>`,
+    language: "Idioma", back: "Fichas", yes: "SÍ", no: "NO", like: "Me gusta", skip: "No, siguiente", more: "Saber más",
+    bc: y => `${y} a. C.`, noDates: "Fechas desconocidas", unknown: "desconocido",
+    about: "Perfil", location: "Última ubicación", born: "Lugar de nacimiento", also: "También en la baraja", imageSource: "Fuente de la imagen",
+    portraitSource: "Fuente de la foto de perfil", quoteSource: "Cita de la foto de perfil", text: "Texto", translated: "Algunas citas están traducidas",
+    failed: "No se pudieron cargar los datos.", end: "Ya no queda nadie.", again: "Empezar de nuevo",
+    match: "It’s a Match!", matched: n => `Te interesa ${n}.`, article: "Abrir el artículo de Wikipedia", next: "Seguir deslizando",
+    question: "¿Cuál fue el momento más importante de tu vida?", chat: "Escribe un mensaje…",
+    future: n => `Idea para más adelante: aquí podrías hacer preguntas a ${n} mediante un chatbot. El chat todavía no funciona.`,
+  },
+};
+
+// ---------- Data: one JSON file per database table instead of a server ----------
+
+// localStorage can be unavailable, for example in private windows. The app then forgets on reload
+const store = {
+  get(key) { try { return JSON.parse(localStorage.getItem(`historical-finder.${key}`)); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(`historical-finder.${key}`, JSON.stringify(value)); } catch {} },
+};
+
+// Table "swipes": { person_id: { direction, timestamp } }, so each person has at most one swipe
+let swipes = store.get("swipes") ?? {};
+const saveSwipe = (id, direction) => {
+  swipes[id] = { direction, timestamp: new Date().toISOString() };
+  store.set("swipes", swipes);
+};
+const resetSwipes = () => store.set("swipes", swipes = {});
+
+const tables = {}; // tables that are already loaded, by path
+const table = path => tables[path] ??= fetch(`data/${path}.json`).then(async response => {
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+  const { columns, rows } = await response.json();
+  return rows.map(row => Object.fromEntries(columns.map((column, i) => [column, row[i]])));
+}).catch(error => { delete tables[path]; throw error; });
+
+const by = (rows, key) => new Map(rows.map(row => [row[key], row]));
+const byPerson = rows => Map.groupBy ? Map.groupBy(rows, row => row.person_id)
+  : rows.reduce((groups, row) => groups.set(row.person_id, [...groups.get(row.person_id) ?? [], row]), new Map());
+
+// Same result as the views "place_names" and "deck" plus the queries in app.py
+async function getPeople(lang) {
+  const [people, places, quotes, images, personImages, personOccupations, ...texts] = await Promise.all([
+    "people", "places", "quotes", "images", "person_images", "person_occupations",
+    ...["person", "place", "country", "quote", "image", "occupation"].map(name => `${lang}/${name}_translations`),
+  ].map(table));
+  const [personText, placeText, countryText, quoteText, imageText, occupationText] =
+    ["person_id", "place_id", "country_id", "quote_id", "image_id", "occupation_id"].map((key, i) => by(texts[i], key));
+  const placeById = by(places, "id"), imageById = by(images, "id");
+  const quotesOf = byPerson(quotes), imagesOf = byPerson(personImages), occupationsOf = byPerson(personOccupations);
+  const shownOn = new Map();
+  for (const { image_id, person_id } of personImages) shownOn.set(image_id, [...shownOn.get(image_id) ?? [], person_id]);
+
+  return people.map(person => {
+    const { id } = person, birth = placeById.get(person.birth_place_id), last = placeById.get(person.last_place_id);
+    return {
+      ...person, ...personText.get(id),
+      birth_place: birth && placeText.get(birth.id).name, birth_country: birth && countryText.get(birth.country_id).name,
+      last_place: placeText.get(last.id).name, last_country: countryText.get(last.country_id).name,
+      latitude: last.latitude, longitude: last.longitude,
+      quotes: (quotesOf.get(id) ?? []).sort((a, b) => a.id - b.id).map(quote => quoteText.get(quote.id)),
+      occupations: (occupationsOf.get(id) ?? []).map(row => occupationText.get(row.occupation_id))
+        .sort((a, b) => a.name.localeCompare(b.name, lang)),
+      images: (imagesOf.get(id) ?? []).sort((a, b) => a.position - b.position).map(({ image_id }) => ({
+        ...imageById.get(image_id), caption: imageText.get(image_id)?.caption,
+        also_shown: shownOn.get(image_id).filter(other => other !== id).map(other => personText.get(other).name).join(", "),
+      })),
+    };
+  });
+}
+
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+// ---------- User interface ----------
+
+let language = [store.get("language"), navigator.language.slice(0, 2), "de"].find(code => code in LANGUAGES);
+let t = LANGUAGES[language]; // texts in the current language
+let deck = [], card = null; // card = top card that can currently be swiped
+
+const year = y => y === null ? "?" : y < 0 ? t.bc(-y) : y;
+const years = p => p.birth_year ?? p.death_year ? `${year(p.birth_year)} – ${year(p.death_year)}` : t.noDates;
+const place = (name, country) => name ? (name === country ? name : `${name}, ${country}`) : t.unknown;
+const escape = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+
+const flag = code => `<svg viewBox="0 0 6 4" aria-hidden="true">${LANGUAGES[code].flag}</svg>`;
+
+// Tagged template that escapes all values, except HTML built with map() below
+const html = (parts, ...values) => parts.reduce((out, part, i) =>
+  out + [values[i - 1]].flat().map(v => v?.html ?? escape(v)).join("") + part);
+const map = (list, render) => list.map(item => ({ html: render(item) }));
+
+function makeCard(p) {
+  const [tagline, ...quotes] = p.quotes;
+  const [portrait, ...images] = p.images;
+  const position = place(p.last_place, p.last_country);
+  const osm = `https://www.openstreetmap.org/?mlat=${p.latitude}&mlon=${p.longitude}#map=9/${p.latitude}/${p.longitude}`;
+  const link = (url, text) => html`<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+  const el = document.createElement("article");
+  el.className = "card";
+  el.innerHTML = html`
+    <div class="scroll">
+      <div class="hero">
+        <img src="${portrait.url}" alt="${p.name}">
+        <div class="info">
+          <h2>${p.name}</h2>
+          <small>${years(p)}<br>📍 ${position}</small>
+          ${tagline ? { html: html`<q>${tagline.text}</q>` } : { html: html`<p>${p.about}</p>` }}
+          <button class="more" aria-label="${t.more}">⌄</button>
+        </div>
+      </div>
+      <div class="details">
+        <section><h3>${t.about}</h3><p>${p.about}</p></section>
+        <section class="chips">${map(p.occupations, o => html`<span>${o.name}</span>`)}</section>
+        <section>
+          <h3>${t.location}</h3>
+          <p>📍 ${{ html: link(osm, position) }}</p>
+          <p>${t.born}: ${place(p.birth_place, p.birth_country)}</p>
+        </section>
+        ${map(quotes, q => html`<blockquote><q>${q.text}</q><cite>${q.source}</cite></blockquote>`)}
+        ${map(images, i => html`<figure><img src="${i.url}" alt="" loading="lazy">
+          <figcaption>${i.caption ? `${i.caption} · ` : ""}${i.also_shown ? `${t.also}: ${i.also_shown} · ` : ""}${{ html: link(i.source_url, t.imageSource) }}</figcaption></figure>`)}
+        <cite>${tagline ? `${t.quoteSource}: ${tagline.source} · ${t.translated} · ` : ""}${t.text}: ${{ html: link(p.wikipedia_url, "Wikipedia") }}, CC BY-SA · ${{ html: link(portrait.source_url, t.portraitSource) }}</cite>
+      </div>
+    </div>
+    <b class="stamp like">${t.yes}</b><b class="stamp nope">${t.no}</b>`;
+  el.querySelector(".more").onclick = () => scrollCard(el, 1);
+  el.ondragstart = () => false;
+  return el;
+}
+
+function scrollCard(el, direction) {
+  const area = el.querySelector(".scroll");
+  area.scrollBy({ top: direction * area.clientHeight * .8, behavior: "smooth" });
+}
+
+function move(el, x) {
+  el.style.transform = `translateX(${x}px) rotate(${x / 20}deg)`;
+  el.querySelector(".like").style.opacity = x / 100;
+  el.querySelector(".nope").style.opacity = -x / 100;
+}
+
+// Show the top card with the next one already waiting underneath
+function show() {
+  card = null;
+  document.body.classList.toggle("done", !deck.length);
+  if (!deck.length) {
+    stack.innerHTML = html`<div id="end"><p>${t.end}</p><button>${t.again}</button></div>`;
+    stack.querySelector("button").onclick = restart;
+    return;
+  }
+  stack.replaceChildren(...deck.slice(0, 2).reverse().map(makeCard));
+  card = stack.lastElementChild;
+  enableDrag(card);
+}
+
+function swipe(direction) {
+  if (!card) return;
+  const el = card, person = deck.shift();
+  card = null; // ignore input until the next card is shown
+  // Must run directly inside the user's input event, otherwise popup blockers step in
+  if (direction === "right") {
+    window.open(person.wikipedia_url, "_blank", "noopener");
+    showMatch(person);
+  }
+  saveSwipe(person.id, direction);
+  el.classList.add("moving");
+  move(el, (direction === "right" ? 1 : -1) * innerWidth);
+  setTimeout(show, 300);
+}
+
+// The chat is only a preview of a possible future feature
+function showMatch(p) {
+  dialog.innerHTML = html`
+    <img src="${p.images[0].url}" alt="">
+    <h2>${t.match}</h2>
+    <div>${t.matched(p.name)}</div>
+    <div class="chat">
+      <b>${p.name}</b>
+      ${p.quotes.slice(0, 1).map(q => ({ html: html`<p><q>${q.text}</q></p>` }))}
+      <p class="me">${t.question}</p>
+      <input disabled placeholder="${t.chat}" aria-label="${t.chat}">
+      <small>💡 ${t.future(p.name)}</small>
+    </div>
+    <a href="${p.wikipedia_url}" target="_blank" rel="noopener">${t.article}</a>
+    <button id="next" autofocus>${t.next}</button>`;
+  dialog.querySelector("#next").onclick = () => dialog.close();
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
+
+function enableDrag(el) {
+  let start = null, dragging = false;
+  const release = x => {
+    if (start === null) return;
+    const distance = dragging ? x - start : 0;
+    start = null;
+    if (Math.abs(distance) > 100) return swipe(distance > 0 ? "right" : "left");
+    el.classList.add("moving");
+    move(el, 0);
+  };
+  el.onpointerdown = e => {
+    if (el !== card || start !== null || e.button) return;
+    start = e.clientX;
+    dragging = false;
+  };
+  el.onpointermove = e => {
+    if (start === null) return;
+    // Small movements are still clicks, vertical ones are handled as scrolling by the browser
+    if (!dragging && Math.abs(e.clientX - start) > 8) {
+      dragging = true;
+      el.setPointerCapture(e.pointerId);
+      el.classList.remove("moving");
+    }
+    if (dragging) move(el, e.clientX - start);
+  };
+  el.onpointerup = e => release(e.clientX);
+  el.onpointercancel = () => release(start);
+  el.addEventListener("click", e => { if (dragging) { e.preventDefault(); e.stopPropagation(); } }, true);
+}
+
+// Without order, a new shuffled deck is loaded. Otherwise the current one is kept, only translated
+async function load(order) {
+  const lang = language;
+  let people;
+  try {
+    people = await getPeople(lang);
+  } catch (error) {
+    console.error(error);
+    deck = [];
+    show();
+    stack.querySelector("p").textContent = t.failed;
+    stack.querySelector("button").onclick = () => load(order);
+    return;
+  }
+  if (lang !== language) return; // the language was changed again in the meantime
+  if (order) {
+    const personById = by(people, "id");
+    deck = order.filter(id => !swipes[id]).map(id => personById.get(id)).filter(Boolean);
+  } else {
+    deck = shuffle(people.filter(person => !swipes[person.id]));
+  }
+  show();
+}
+
+function restart() {
+  resetSwipes();
+  load();
+}
+
+function toggleMenu(open) {
+  menu.hidden = !open;
+  languageButton.ariaExpanded = open;
+}
+
+function setLanguage(code) {
+  language = code;
+  store.set("language", code);
+  t = LANGUAGES[code];
+  document.documentElement.lang = code;
+  document.querySelector("#back").textContent = `← ${t.back}`;
+  document.querySelector("#no").ariaLabel = t.skip;
+  document.querySelector("#yes").ariaLabel = t.like;
+  languageButton.ariaLabel = `${t.language}: ${t.name}`;
+  languageButton.innerHTML = `${flag(code)} ▾`;
+  menu.innerHTML = Object.keys(LANGUAGES).map(c =>
+    `<button role="menuitemradio" aria-checked="${c === code}" lang="${c}" value="${c}">${flag(c)} ${LANGUAGES[c].name}</button>`).join("")
+    + `<button role="menuitem" id="restart">↺ ${t.again}</button>`;
+  toggleMenu(false);
+}
+
+languageButton.onclick = () => {
+  toggleMenu(menu.hidden);
+  if (!menu.hidden) menu.querySelector("[aria-checked=true]").focus();
+};
+menu.onclick = e => {
+  const button = e.target.closest("button");
+  if (!button) return;
+  if (button.id === "restart") {
+    toggleMenu(false);
+    languageButton.focus();
+    return restart();
+  }
+  setLanguage(button.value);
+  languageButton.focus();
+  load(deck.length ? deck.map(p => p.id) : undefined);
+};
+onclick = e => { if (!e.target.closest("#language")) toggleMenu(false); };
+
+document.querySelector("#no").onclick = () => swipe("left");
+document.querySelector("#yes").onclick = () => swipe("right");
+onkeydown = e => {
+  if (dialog.open) return;
+  if (!menu.hidden) {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], items = [...menu.children];
+    if (step) items.at((items.indexOf(document.activeElement) + step) % items.length).focus();
+    if (e.key === "Escape") { toggleMenu(false); languageButton.focus(); }
+    if (e.key.startsWith("Arrow")) e.preventDefault();
+    return;
+  }
+  if (card && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+    e.preventDefault();
+    return scrollCard(card, e.key === "ArrowDown" ? 1 : -1);
+  }
+  if (e.repeat) return;
+  if (e.key === "ArrowLeft") swipe("left");
+  if (e.key === "ArrowRight") swipe("right");
+};
+setLanguage(language);
+load();
+</script>
+</body>
+</html>
