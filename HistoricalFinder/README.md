@@ -28,6 +28,7 @@ Danach <http://localhost:8000> öffnen. Ein Doppelklick auf `index.html` reicht 
 
 * Personen 1–100 stammen unverändert aus der ursprünglichen Datenbank, samt geprüften Zitaten.
 * Personen 101–1000 (Stand 26.12.2026) stammen aus Wikipedia: Lebensdaten und Orte aus den „Personendaten“ der deutschen Fassung, Texte gekürzt aus der jeweiligen Sprachfassung (CC BY-SA), Bilder von Wikimedia Commons. Die Tätigkeiten sind von Hand zugeordnet.
-* Für diese 900 gibt es noch keine Zitate. Auf der Karte steht dann der Anfang des Steckbriefs.
+* Zitate: 842 der 1000 Personen haben eins. Nur bei den übrigen 158 steht auf der Karte der Anfang des Steckbriefs, weil in Wikipedia kein brauchbares eigenes Zitat zu finden war.
+* Die Zitate der Personen 101–1000 beruhen auf Fundstellen in Wikipedia-Artikeln (meist im Artikel der Person, in einer der vier Sprachen). Auslassungen sind mit „…“ markiert, die Fassungen in den anderen Sprachen sind eigene Übersetzungen. Legenden und unsichere Aussprüche tragen in der Quelle den Zusatz „zugeschrieben“ oder „überliefert“.
 * Nur ungefähr bekannte Jahre („um 570 v. Chr.“) sind `null` und erscheinen als „?“.
 * Länder sind heutige Staaten.
