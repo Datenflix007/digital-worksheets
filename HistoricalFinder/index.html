@@ -55,19 +55,6 @@
   #menu { position: absolute; right: 0; margin-top: 6px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 6px 20px #0003; }
   #menu button { border-radius: 8px; box-shadow: none; }
   #menu button:hover, #menu [aria-checked=true] { background: #fde8ee; }
-
-  dialog { width: min(380px, 100% - 32px); max-height: calc(100dvh - 32px); margin: auto; padding: 24px; border: 0; border-radius: 20px;
-           background: #fff; color: inherit; text-align: center; box-shadow: 0 12px 40px #0005; }
-  dialog::backdrop { background: linear-gradient(160deg, #f0246ee6, #ff6036e6); }
-  dialog > img { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; object-position: top; }
-  dialog h2 { margin: 10px 0 4px; font-size: 26px; }
-  dialog a, dialog #next { display: block; width: 100%; margin-top: 12px; padding: 12px; border-radius: 24px; font-weight: 600; text-decoration: none; }
-  dialog a { background: #d81f60; color: #fff; }
-  .chat { margin-top: 18px; padding: 14px; border-radius: 14px; background: #f3eee6; text-align: left; font-size: 14px; line-height: 1.45; }
-  .chat p { padding: 9px 12px; margin: 10px 24px 0 0; border-radius: 14px 14px 14px 4px; background: #fff; }
-  .chat p.me { margin: 10px 0 0 24px; border-radius: 14px 14px 4px; background: #fde8ee; }
-  .chat small { display: block; margin-top: 10px; color: #6b5f58; font-size: 13px; }
-  .chat input { width: 100%; margin-top: 10px; padding: 9px 14px; border: 1px solid #d9cfc3; border-radius: 20px; background: #faf7f2; font: inherit; }
 </style>
 </head>
 <body>
@@ -90,11 +77,9 @@
   <button id="no">✕</button>
   <button id="yes">♥</button>
 </div>
-<dialog></dialog>
 
 <script>
 const stack = document.querySelector("#stack");
-const dialog = document.querySelector("dialog");
 const [languageButton, menu] = document.querySelector("#language").children;
 
 const LANGUAGES = {
@@ -106,9 +91,6 @@ const LANGUAGES = {
     about: "Steckbrief", location: "Letzter Standort", born: "Geburtsort", also: "Auch im Stapel", imageSource: "Bildquelle",
     portraitSource: "Quelle des Profilbilds", quoteSource: "Zitat auf dem Profilbild", text: "Text", translated: "Zitate teils übersetzt",
     failed: "Die Daten konnten nicht geladen werden.", end: "Das waren alle.", again: "Nochmal von vorn",
-    match: "It’s a Match!", matched: n => `Du interessierst dich für ${n}.`, article: "Wikipedia-Artikel öffnen", next: "Weiter swipen",
-    question: "Was war der wichtigste Moment in deinem Leben?", chat: "Nachricht schreiben …",
-    future: n => `Idee für später: Hier könntest du ${n} über einen Chatbot Fragen stellen. Der Chat funktioniert noch nicht.`,
   },
   en: {
     name: "English",
@@ -118,9 +100,6 @@ const LANGUAGES = {
     about: "Profile", location: "Last location", born: "Born in", also: "Also in the deck", imageSource: "Image source",
     portraitSource: "Source of the profile picture", quoteSource: "Quote on the profile picture", text: "Text", translated: "Some quotes are translated",
     failed: "The data could not be loaded.", end: "That was everyone.", again: "Start over",
-    match: "It’s a Match!", matched: n => `You are interested in ${n}.`, article: "Open Wikipedia article", next: "Keep swiping",
-    question: "What was the most important moment of your life?", chat: "Write a message …",
-    future: n => `Idea for later: this is where you could ask ${n} questions through a chatbot. The chat does not work yet.`,
   },
   fr: {
     name: "Français",
@@ -130,9 +109,6 @@ const LANGUAGES = {
     about: "Profil", location: "Dernière position", born: "Lieu de naissance", also: "Aussi dans la pile", imageSource: "Source de l’image",
     portraitSource: "Source de la photo de profil", quoteSource: "Citation sur la photo de profil", text: "Texte", translated: "Certaines citations sont traduites",
     failed: "Impossible de charger les données.", end: "C’est tout.", again: "Recommencer",
-    match: "It’s a Match !", matched: n => `Vous vous intéressez à cette personne : ${n}.`, article: "Ouvrir l’article Wikipédia", next: "Continuer",
-    question: "Quel a été le moment le plus important de votre vie ?", chat: "Écrire un message…",
-    future: n => `Idée pour plus tard : poser ici des questions à un chatbot dans le rôle de cette personne (${n}). Le chat ne fonctionne pas encore.`,
   },
   es: {
     name: "Español",
@@ -142,9 +118,6 @@ const LANGUAGES = {
     about: "Perfil", location: "Última ubicación", born: "Lugar de nacimiento", also: "También en la baraja", imageSource: "Fuente de la imagen",
     portraitSource: "Fuente de la foto de perfil", quoteSource: "Cita de la foto de perfil", text: "Texto", translated: "Algunas citas están traducidas",
     failed: "No se pudieron cargar los datos.", end: "Ya no queda nadie.", again: "Empezar de nuevo",
-    match: "It’s a Match!", matched: n => `Te interesa ${n}.`, article: "Abrir el artículo de Wikipedia", next: "Seguir deslizando",
-    question: "¿Cuál fue el momento más importante de tu vida?", chat: "Escribe un mensaje…",
-    future: n => `Idea para más adelante: aquí podrías hacer preguntas a ${n} mediante un chatbot. El chat todavía no funciona.`,
   },
 };
 
@@ -301,34 +274,11 @@ function swipe(direction) {
   const el = card, person = deck.shift();
   card = null; // ignore input until the next card is shown
   // Must run directly inside the user's input event, otherwise popup blockers step in
-  if (direction === "right") {
-    window.open(person.wikipedia_url, "_blank", "noopener");
-    showMatch(person);
-  }
+  if (direction === "right") window.open(person.wikipedia_url, "_blank", "noopener");
   saveSwipe(person.id, direction);
   el.classList.add("moving");
   move(el, (direction === "right" ? 1 : -1) * innerWidth);
   setTimeout(show, 300);
-}
-
-// The chat is only a preview of a possible future feature
-function showMatch(p) {
-  dialog.innerHTML = html`
-    <img src="${p.images[0].url}" alt="">
-    <h2>${t.match}</h2>
-    <div>${t.matched(p.name)}</div>
-    <div class="chat">
-      <b>${p.name}</b>
-      ${p.quotes.slice(0, 1).map(q => ({ html: html`<p><q>${q.text}</q></p>` }))}
-      <p class="me">${t.question}</p>
-      <input disabled placeholder="${t.chat}" aria-label="${t.chat}">
-      <small>💡 ${t.future(p.name)}</small>
-    </div>
-    <a href="${p.wikipedia_url}" target="_blank" rel="noopener">${t.article}</a>
-    <button id="next" autofocus>${t.next}</button>`;
-  dialog.querySelector("#next").onclick = () => dialog.close();
-  dialog.showModal();
-  dialog.scrollTop = 0;
 }
 
 function enableDrag(el) {
@@ -432,7 +382,6 @@ onclick = e => { if (!e.target.closest("#language")) toggleMenu(false); };
 document.querySelector("#no").onclick = () => swipe("left");
 document.querySelector("#yes").onclick = () => swipe("right");
 onkeydown = e => {
-  if (dialog.open) return;
   if (!menu.hidden) {
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], items = [...menu.children];
     if (step) items.at((items.indexOf(document.activeElement) + step) % items.length).focus();
